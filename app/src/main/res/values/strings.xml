@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">EduAI</string>
+    <string name="tagline_sanctuary">Offline-first learning, AI tutoring, and virtual science labs</string>
+    <string name="nav_home">Hub</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_lab">3D Lab</string>
+    <string name="nav_tutor">Tutor &amp; Quiz</string>
+    <string name="nav_community">Community</string>
+    <string name="offline_badge">Offline Ready</string>
+    <string name="supabase_synced">Supabase Synced</string>
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Create Account</string>
+    <string name="continue_offline">Continue Offline</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

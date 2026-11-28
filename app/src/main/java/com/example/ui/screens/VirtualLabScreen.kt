@@ -60,6 +60,7 @@ data class ScienceExperiment(
 
 @Composable
 fun VirtualLabScreen(modifier: Modifier = Modifier) {
+    var showImmersiveLab by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
     var activeExperiment by remember { mutableStateOf<ScienceExperiment?>(null) }
     var completedSteps by remember { mutableStateOf(setOf<Int>()) }
@@ -132,6 +133,11 @@ fun VirtualLabScreen(modifier: Modifier = Modifier) {
 
     val categories = listOf("All", "Chemistry", "Physics", "Biology")
     val filteredExperiments = if (selectedCategory == "All") experiments else experiments.filter { it.category == selectedCategory }
+
+    if (showImmersiveLab) {
+        ImmersiveLabWebView(onExit = { showImmersiveLab = false })
+        return
+    }
 
     Box(
         modifier = modifier
@@ -268,6 +274,29 @@ fun VirtualLabScreen(modifier: Modifier = Modifier) {
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(32.dp)
                     )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showImmersiveLab = true }
+                        .testTag("immersive_lab_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Interactive 3D Lab", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text("Explore physics, chemistry and molecular models", fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f))
+                        }
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Open interactive 3D lab", tint = MaterialTheme.colorScheme.primary)
+                    }
                 }
 
                 Spacer(Modifier.height(16.dp))

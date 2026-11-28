@@ -37,6 +37,7 @@ import com.example.ui.screens.CommunityScreen
 import com.example.ui.screens.HubScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.TutorAndQuizScreen
+import com.example.ui.screens.ImmersiveLabWebView
 import com.example.ui.screens.VirtualLabScreen
 import com.example.ui.theme.CognitoTheme
 
@@ -247,7 +248,7 @@ fun CognitoApp(viewModel: BeaconViewModel = viewModel()) {
                             onOpenLibrary = { selectedTab = 1 }
                         )
 
-                        else -> VirtualLabScreen()
+                        else -> ImmersiveLabWebView(viewModel = viewModel, onExit = { selectedTab = 0 })
                     }
                 }
             }

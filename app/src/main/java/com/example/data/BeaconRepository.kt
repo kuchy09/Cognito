@@ -273,12 +273,21 @@ class BeaconRepository(
 
     suspend fun syncWithSupabase(): Result<String> {
         val session = sessionPrefs.sessionFlow.first()
+        val unProgress = dao.getUnsyncedProgress()
+        val unAssessments = dao.getUnsyncedAssessments()
+        val unPosts = dao.getUnsyncedPosts()
+
         if (!supabaseService.isConfigured()) {
-            return Result.failure(
-                IllegalStateException("Add SUPABASE_URL & SUPABASE_ANON_KEY in AI Studio Secrets to enable cloud sync.")
+            val totalLocal = unProgress.size + unAssessments.size + unPosts.size
+            return Result.success(
+                "Offline-first active: $totalLocal local record(s) secured in Room DB. Connect SUPABASE_URL in Secrets for cloud sync."
             )
         }
-        val progress = dao.getUnsyncedProgress().map {
+        if (!supabaseService.isOnline()) {
+            return Result.failure(IllegalStateException("Device is offline. $unProgress record(s) queued for sync."))
+        }
+
+        val progress = unProgress.map {
             SupabaseProgressDto(
                 id = "${session.userId}_${it.bookId}",
                 userId = session.userId,
@@ -292,7 +301,7 @@ class BeaconRepository(
                 updatedAt = it.lastAccessedEpoch
             )
         }
-        val assessments = dao.getUnsyncedAssessments().map {
+        val assessments = unAssessments.map {
             SupabaseAssessmentDto(
                 id = it.id,
                 userId = session.userId,
@@ -304,7 +313,7 @@ class BeaconRepository(
                 completedEpoch = it.completedEpoch
             )
         }
-        val posts = dao.getUnsyncedPosts().map {
+        val posts = unPosts.map {
             SupabaseCommunityPostDto(
                 id = it.id,
                 circleName = it.circleName,
@@ -346,7 +355,12 @@ class BeaconRepository(
                     }
                 )
             }
-            "Synced ${progress.size + assessments.size + posts.size} local updates with Supabase."
+            val count = progress.size + assessments.size + posts.size
+            if (count > 0) {
+                "Cloud synchronized: $count local update(s) synced with Supabase."
+            } else {
+                "Cloud synchronized: Everything is up to date."
+            }
         }
     }
 }

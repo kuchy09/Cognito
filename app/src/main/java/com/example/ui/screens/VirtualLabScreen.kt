@@ -144,7 +144,8 @@ fun VirtualLabScreen(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        if (activeExperiment != null) {
+        val exp = activeExperiment
+        if (exp != null) {
             // Interactive Experiment Session view
             Column(
                 modifier = Modifier
@@ -157,8 +158,8 @@ fun VirtualLabScreen(modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(activeExperiment!!.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("${activeExperiment!!.category} • ${activeExperiment!!.durationMinutes} mins • ${activeExperiment!!.difficulty}", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
+                        Text(exp.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("${exp.category} • ${exp.durationMinutes} mins • ${exp.difficulty}", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
                     }
                     Button(
                         onClick = {
@@ -184,7 +185,7 @@ fun VirtualLabScreen(modifier: Modifier = Modifier) {
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            activeExperiment!!.apparatus.forEach { app ->
+                            exp.apparatus.forEach { app ->
                                 Surface(
                                     color = MaterialTheme.colorScheme.surface,
                                     shape = RoundedCornerShape(8.dp),
@@ -206,8 +207,8 @@ fun VirtualLabScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(activeExperiment!!.steps.indices.toList()) { idx ->
-                        val stepText = activeExperiment!!.steps[idx]
+                    items(exp.steps.indices.toList()) { idx ->
+                        val stepText = exp.steps[idx]
                         val isDone = completedSteps.contains(idx)
                         Surface(
                             color = if (isDone) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surface,

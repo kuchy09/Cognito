@@ -126,18 +126,22 @@ fun LiquidGlassBottomDock(
         )
     )
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(
+                horizontal = 8.dp,
+                vertical = 6.dp
+            ),
         contentAlignment = Alignment.Center
     ) {
+        val isNarrow = maxWidth < 380.dp
         Box(
             modifier = Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .height(72.dp)
+                .height(if (isNarrow) 66.dp else 72.dp)
                 .shadow(
                     elevation = 16.dp,
                     shape = dockShape,
@@ -168,6 +172,7 @@ fun LiquidGlassBottomDock(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val count = destinations.size.coerceAtLeast(1)
                 val slotWidth = maxWidth / count
+                val isNarrowSlot = maxWidth < 360.dp
 
                 val animatedPos by animateFloatAsState(
                     targetValue = selectedIndex.toFloat(),
@@ -259,8 +264,8 @@ fun LiquidGlassBottomDock(
                             Text(
                                 text = item.label,
                                 color = tintColor,
-                                fontSize = 11.sp,
-                                lineHeight = 12.sp,
+                                fontSize = if (isNarrowSlot) 9.5.sp else 11.sp,
+                                lineHeight = if (isNarrowSlot) 10.sp else 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1,
                                 softWrap = false,

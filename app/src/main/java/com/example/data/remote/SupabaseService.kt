@@ -104,6 +104,7 @@ interface SupabaseRestApi {
     suspend fun upsertProgress(
         @Header("apikey") apiKey: String,
         @Header("Authorization") bearer: String,
+        @Query("on_conflict") onConflict: String = "id",
         @Body rows: List<SupabaseProgressDto>
     )
 
@@ -112,6 +113,7 @@ interface SupabaseRestApi {
     suspend fun upsertAssessments(
         @Header("apikey") apiKey: String,
         @Header("Authorization") bearer: String,
+        @Query("on_conflict") onConflict: String = "id",
         @Body rows: List<SupabaseAssessmentDto>
     )
 
@@ -120,6 +122,7 @@ interface SupabaseRestApi {
     suspend fun upsertCommunityPosts(
         @Header("apikey") apiKey: String,
         @Header("Authorization") bearer: String,
+        @Query("on_conflict") onConflict: String = "id",
         @Body rows: List<SupabaseCommunityPostDto>
     )
 
@@ -249,10 +252,10 @@ class SupabaseService(private val context: Context) {
         val bearer = "Bearer ${accessToken.ifBlank { key }}"
         try {
             withTimeout(30_000L) {
-                if (progress.isNotEmpty()) service.upsertProgress(key, bearer, progress)
-                if (assessments.isNotEmpty()) service.upsertAssessments(key, bearer, assessments)
-                if (posts.isNotEmpty()) service.upsertCommunityPosts(key, bearer, posts)
-                val remotePosts = service.fetchCommunityPosts(key, bearer)
+                if (progress.isNotEmpty()) service.upsertProgress(key, bearer, "id", progress)
+                if (assessments.isNotEmpty()) service.upsertAssessments(key, bearer, "id", assessments)
+                if (posts.isNotEmpty()) service.upsertCommunityPosts(key, bearer, "id", posts)
+                val remotePosts = runCatching { service.fetchCommunityPosts(key, bearer) }.getOrDefault(emptyList())
                 Result.success(remotePosts)
             }
         } catch (e: CancellationException) {

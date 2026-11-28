@@ -1,0 +1,12 @@
+{
+  "name": "cognito-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cognito - Science Learning Ecosystem with 3D Virtual Lab & Audiobooks",
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix web-lab install && npm --prefix web-lab run build && node sync-dist.js",
+    "dev": "npm --prefix web-lab run dev",
+    "start": "npm --prefix web-lab run preview"
+  }
+}

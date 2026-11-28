@@ -282,6 +282,8 @@ export function App() {
     }
   };
 
+  const isNativeApp = typeof window !== "undefined" && !!getBridge();
+
   return (
     <main className="app-shell">
       {/* TOPBAR */}
@@ -298,6 +300,22 @@ export function App() {
         <div className="topbar-spacer" />
 
         <div className="topbar-actions">
+          {!isNativeApp && (
+            <a
+              href="./cognito-debug.apk"
+              download="cognito.apk"
+              className="sync-badge"
+              style={{
+                background: "#162832",
+                borderColor: "#38bcd4",
+                color: "#6fe3f7",
+                textDecoration: "none"
+              }}
+              title="Download Android App APK"
+            >
+              📥 APK
+            </a>
+          )}
           <button
             className={`sync-badge ${isSyncing ? "syncing" : ""}`}
             onClick={handleSyncBackend}
@@ -308,7 +326,7 @@ export function App() {
           </button>
           <div className="live-indicator">
             <i className="green-dot" />
-            <small>ONLINE</small>
+            <small>{isNativeApp ? "APP RUNTIME" : "VERCEL WEB"}</small>
           </div>
         </div>
       </header>
@@ -376,6 +394,22 @@ export function App() {
                   <p>Unified science learning hub grounded in real curriculum textbooks.</p>
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {!isNativeApp && (
+                    <a
+                      href="./cognito-debug.apk"
+                      download="cognito.apk"
+                      className="primary-button"
+                      style={{
+                        textDecoration: "none",
+                        background: "#38bcd4",
+                        color: "#081b24",
+                        fontWeight: 700
+                      }}
+                      title="Download Android App APK"
+                    >
+                      📥 Install Android APK
+                    </a>
+                  )}
                   <button className="primary-button" onClick={() => setTab("lab")}>
                     Enter 3D Lab →
                   </button>

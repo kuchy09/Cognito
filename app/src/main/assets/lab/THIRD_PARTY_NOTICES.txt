@@ -1,0 +1,9 @@
+Cognito Virtual Lab includes the following open-source packages:
+
+React, React DOM, Three.js, React Three Fiber, and Drei are distributed under
+the MIT License. Their package license texts are available in the corresponding
+package distributions and at their upstream project repositories.
+
+Vite, the React Vite plugin, TypeScript, and their build-time dependencies are
+used to produce the bundled offline assets. Their licenses remain with their
+respective upstream packages.

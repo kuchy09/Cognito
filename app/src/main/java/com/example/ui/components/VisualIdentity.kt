@@ -89,24 +89,19 @@ fun subjectCode(subject: String): String {
 }
 
 /**
- * Tactile archival paper backdrop adapting cleanly to Light, White-Brown, and Dark modes.
+ * Clean editorial graph-paper backdrop adapting smoothly to Light, White-Brown, and Dark modes.
  */
 @Composable
-fun EduAiAtlasBackdrop(
+fun CognitoAtlasBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     val themeMode = LocalAppThemeMode.current
     val bgColor = MaterialTheme.colorScheme.background
-    val dotColor = when (themeMode) {
-        AppThemeMode.LIGHT -> DotGridInk
-        AppThemeMode.WHITE_BROWN -> Color(0x285B3A24)
-        AppThemeMode.DARK -> Color(0x18FFFFFF)
-    }
-    val marginColor = when (themeMode) {
-        AppThemeMode.LIGHT -> MarginRuleRose
-        AppThemeMode.WHITE_BROWN -> Color(0x42B8542D)
-        AppThemeMode.DARK -> Color(0x28F09D7E)
+    val gridColor = when (themeMode) {
+        AppThemeMode.LIGHT -> Color(0x0D142826)
+        AppThemeMode.WHITE_BROWN -> Color(0x105B3A24)
+        AppThemeMode.DARK -> Color(0x0DFFFFFF)
     }
 
     Box(
@@ -115,22 +110,27 @@ fun EduAiAtlasBackdrop(
             .background(bgColor)
             .drawBehind {
                 val step = 28.dp.toPx()
+                val stroke = 0.8.dp.toPx()
                 var x = step
                 while (x < size.width) {
-                    var y = step
-                    while (y < size.height) {
-                        drawCircle(color = dotColor, radius = 1.2.dp.toPx(), center = Offset(x, y))
-                        y += step
-                    }
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(x, 0f),
+                        end = Offset(x, size.height),
+                        strokeWidth = stroke
+                    )
                     x += step
                 }
-                val marginX = 20.dp.toPx()
-                drawLine(
-                    color = marginColor,
-                    start = Offset(marginX, 0f),
-                    end = Offset(marginX, size.height),
-                    strokeWidth = 1.dp.toPx()
-                )
+                var y = step
+                while (y < size.height) {
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = stroke
+                    )
+                    y += step
+                }
             }
     ) {
         content()
@@ -353,7 +353,7 @@ fun ThemeModeSelectorRow(
 }
 
 @Composable
-fun EduAiBrandMark(modifier: Modifier = Modifier) {
+fun CognitoBrandMark(modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     Canvas(modifier = modifier.size(34.dp)) {
@@ -404,7 +404,7 @@ fun AtlasPageHeader(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                EduAiBrandMark()
+                CognitoBrandMark()
                 Column {
                     Text(
                         text = eyebrow.uppercase(),

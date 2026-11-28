@@ -87,7 +87,7 @@ val FolioShape = RoundedCornerShape(
     bottomStart = 16.dp
 )
 
-private val EduAiShapes = Shapes(
+private val CognitoShapes = Shapes(
     small = RoundedCornerShape(6.dp),
     medium = FolioShape,
     large = RoundedCornerShape(topStart = 6.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 22.dp),
@@ -95,7 +95,7 @@ private val EduAiShapes = Shapes(
 )
 
 @Composable
-fun BeaconLearnTheme(
+fun CognitoTheme(
     themeMode: AppThemeMode = AppThemeMode.WHITE_BROWN,
     content: @Composable () -> Unit
 ) {
@@ -108,7 +108,7 @@ fun BeaconLearnTheme(
         MaterialTheme(
             colorScheme = scheme,
             typography = BeaconTypography,
-            shapes = EduAiShapes,
+            shapes = CognitoShapes,
             content = content
         )
     }

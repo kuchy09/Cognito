@@ -59,6 +59,9 @@ interface BeaconDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTutorMessage(message: TutorMessageEntity)
 
+    @Query("DELETE FROM tutor_messages WHERE sessionId = :sessionId")
+    suspend fun deleteTutorSession(sessionId: String)
+
     @Query("DELETE FROM tutor_messages")
     suspend fun clearTutorMessages()
 }

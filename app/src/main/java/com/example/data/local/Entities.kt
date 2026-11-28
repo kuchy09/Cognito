@@ -57,6 +57,7 @@ data class ConvertedBookEntity(
 @Entity(tableName = "tutor_messages")
 data class TutorMessageEntity(
     @PrimaryKey val id: String,
+    val sessionId: String = "session_initial",
     val subject: String,
     val role: String, // "user" or "assistant"
     val content: String,

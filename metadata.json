@@ -1,5 +1,5 @@
 {
-  "name": "EduAI",
+  "name": "Cognito",
   "description": "Offline-resilient educational platform for refugee communities with a digital library, PDF-to-EPUB converter, AI tutor, virtual 3D science lab, multimodal audiobooks, assessments, and peer study circles.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

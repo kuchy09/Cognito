@@ -2,6 +2,7 @@ package com.example.data
 
 import com.example.data.curriculum.CurriculumRepository
 import com.example.data.curriculum.CurriculumSamples
+import com.example.data.curriculum.Textbook
 import com.example.data.local.AssessmentAttemptEntity
 import com.example.data.local.BeaconDao
 import com.example.data.local.CommunityPostEntity
@@ -10,6 +11,8 @@ import com.example.data.local.CourseProgressEntity
 import com.example.data.local.SessionPreferences
 import com.example.data.local.TutorMessageEntity
 import com.example.data.local.UserSession
+import com.example.data.remote.BackblazeB2Service
+import com.example.data.remote.CloudLibraryBook
 import com.example.data.remote.GeneratedQuizItem
 import com.example.data.remote.MultimodalLessonDesign
 import com.example.data.remote.QwenAiService
@@ -27,7 +30,8 @@ class BeaconRepository(
     private val dao: BeaconDao,
     val sessionPrefs: SessionPreferences,
     val qwenAiService: QwenAiService,
-    val supabaseService: SupabaseService
+    val supabaseService: SupabaseService,
+    val backblazeB2Service: BackblazeB2Service
 ) {
     val sessionFlow: Flow<UserSession> = sessionPrefs.sessionFlow
     val courseProgressFlow: Flow<List<CourseProgressEntity>> = dao.observeCourseProgress()
@@ -86,6 +90,17 @@ class BeaconRepository(
         )
     }
 
+    suspend fun logQuickStudyMinutes(minutes: Int) {
+        val target = dao.observeCourseProgress().first().firstOrNull() ?: return
+        dao.upsertCourseProgress(
+            target.copy(
+                minutesStudied = (target.minutesStudied + minutes).coerceAtLeast(0),
+                lastAccessedEpoch = System.currentTimeMillis(),
+                syncedToSupabase = false
+            )
+        )
+    }
+
     suspend fun recordAssessmentAttempt(
         quizId: String,
         subject: String,
@@ -107,7 +122,17 @@ class BeaconRepository(
         )
     }
 
-    suspend fun saveConvertedBook(result: ConvertedEpubResult) {
+    suspend fun saveConvertedBook(result: ConvertedEpubResult, converter: PdfToEpubConverter) {
+        val targetStem = backblazeB2Service.normalizeStem(result.sourceFileName)
+        dao.observeConvertedBooks().first()
+            .filter { backblazeB2Service.normalizeStem(it.sourceFileName) == targetStem || it.id == result.id }
+            .forEach { old ->
+                dao.deleteConvertedBook(old.id)
+                if (old.id != result.id) {
+                    converter.cleanupBookFiles(old.id, old.epubPath)
+                }
+            }
+
         dao.insertConvertedBook(
             ConvertedBookEntity(
                 id = result.id,
@@ -115,13 +140,45 @@ class BeaconRepository(
                 sourceFileName = result.sourceFileName,
                 epubPath = result.epubPath,
                 chapterCount = result.chapters.size,
-                chaptersJson = PdfToEpubConverter.chaptersToJson(result.chapters),
+                chaptersJson = converter.serializeChaptersForStorage(result.id, result.chapters),
                 createdEpoch = System.currentTimeMillis()
             )
         )
     }
 
-    suspend fun deleteConvertedBook(bookId: String) = dao.deleteConvertedBook(bookId)
+    suspend fun deleteConvertedBook(bookId: String, converter: PdfToEpubConverter) {
+        val existing = dao.observeConvertedBooks().first().find { it.id == bookId }
+        dao.deleteConvertedBook(bookId)
+        converter.cleanupBookFiles(bookId, existing?.epubPath)
+    }
+
+    suspend fun fetchCloudCatalog(): Result<List<CloudLibraryBook>> =
+        backblazeB2Service.fetchCatalog()
+
+    suspend fun downloadCloudBookAsEpub(
+        book: CloudLibraryBook,
+        converter: PdfToEpubConverter,
+        forceReconvertFromPdf: Boolean = false,
+        onProgress: (String) -> Unit = {}
+    ): Result<ConvertedEpubResult> {
+        val result = backblazeB2Service.downloadBookAsOfflineEpub(
+            book = book,
+            converter = converter,
+            forceReconvertFromPdf = forceReconvertFromPdf,
+            onProgress = onProgress
+        )
+        result.onSuccess { epub -> saveConvertedBook(epub, converter) }
+        return result
+    }
+
+    suspend fun saveCurriculumBookAsOfflineEpub(
+        book: Textbook,
+        converter: PdfToEpubConverter
+    ): Result<ConvertedEpubResult> {
+        val result = converter.createCurriculumEpub(book)
+        result.onSuccess { epub -> saveConvertedBook(epub, converter) }
+        return result
+    }
 
     suspend fun publishCommunityPost(
         circleName: String,
@@ -155,11 +212,13 @@ class BeaconRepository(
         role: String,
         content: String,
         visualizationPrompt: String? = null,
-        diagramType: String? = null
+        diagramType: String? = null,
+        sessionId: String = "session_initial"
     ) {
         dao.insertTutorMessage(
             TutorMessageEntity(
                 id = UUID.randomUUID().toString(),
+                sessionId = sessionId,
                 subject = subject,
                 role = role,
                 content = content,
@@ -170,13 +229,27 @@ class BeaconRepository(
         )
     }
 
+    suspend fun deleteTutorSession(sessionId: String) = dao.deleteTutorSession(sessionId)
+
     suspend fun clearTutorHistory() = dao.clearTutorMessages()
 
     suspend fun askQwenTutor(
         subject: String,
         question: String,
-        history: List<Pair<String, String>>
-    ): Result<String> = qwenAiService.askTutor(subject, question, history)
+        history: List<Pair<String, String>>,
+        libraryContext: String = "",
+        learnerProfileContext: String = "",
+        fastMode: Boolean = true,
+        onPartialResponse: (String) -> Unit = {}
+    ): Result<String> = qwenAiService.askTutor(
+        subject = subject,
+        studentQuestion = question,
+        history = history,
+        libraryContext = libraryContext,
+        learnerProfileContext = learnerProfileContext,
+        fastMode = fastMode,
+        onPartialResponse = onPartialResponse
+    )
 
     suspend fun generateQwenMultimodalAudiobook(
         subject: String,
@@ -185,8 +258,18 @@ class BeaconRepository(
     ): Result<MultimodalLessonDesign> =
         qwenAiService.designMultimodalAudiobook(subject, chapterTitle, prose)
 
-    suspend fun generateQwenQuiz(subject: String, topic: String): Result<GeneratedQuizItem> =
-        qwenAiService.generateAdaptiveQuiz(subject, topic)
+    suspend fun generateQwenQuiz(
+        subject: String,
+        topic: String,
+        libraryContext: String = "",
+        learnerProfileContext: String = ""
+    ): Result<GeneratedQuizItem> =
+        qwenAiService.generateAdaptiveQuiz(
+            subject = subject,
+            topic = topic,
+            libraryContext = libraryContext,
+            learnerProfileContext = learnerProfileContext
+        )
 
     suspend fun syncWithSupabase(): Result<String> {
         val session = sessionPrefs.sessionFlow.first()

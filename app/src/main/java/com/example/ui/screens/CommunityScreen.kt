@@ -134,7 +134,27 @@ fun CommunityScreen(
     var checkoutNotice by remember { mutableStateOf<String?>(null) }
 
     val filteredPosts = remember(posts, selectedCircle) {
-        if (selectedCircle == "All") posts else posts.filter { it.circleName == selectedCircle }
+        when (selectedCircle) {
+            "All" -> posts
+            "Peer-to-Peer" -> posts.filter {
+                it.circleName == "Peer-to-Peer" ||
+                    it.circleName == "Girls in STEM Circle" ||
+                    it.circleName == "Offline Exam Prep" ||
+                    it.authorRole.contains("Student", ignoreCase = true) ||
+                    it.authorRole.contains("Peer", ignoreCase = true)
+            }
+            "Teacher → Peers" -> posts.filter {
+                it.circleName == "Teacher → Peers" ||
+                    it.authorRole.contains("Teacher", ignoreCase = true) ||
+                    it.authorRole.contains("Mentor", ignoreCase = true)
+            }
+            "Teacher ↔ Teacher" -> posts.filter {
+                it.circleName == "Teacher ↔ Teacher" ||
+                    it.circleName == "Teacher Mentorship Hub" ||
+                    it.authorRole.contains("Teacher", ignoreCase = true)
+            }
+            else -> posts.filter { it.circleName == selectedCircle }
+        }
     }
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -144,12 +164,20 @@ fun CommunityScreen(
                 .widthIn(max = 840.dp)
         ) {
             AtlasPageHeader(
-                eyebrow = "PILLAR 01 & 07 // RESOURCE COMMONS",
-                title = "Bookstore & Circles",
-                subtitle = "Zero-cost offline STEM bundles, Girls-in-STEM circles & Teacher mentorship",
+                eyebrow = "PILLAR 01 & 07 // SOCIAL COLLABORATIONS",
+                title = "Community & Circles",
+                subtitle = "Peer-to-peer study chats, teacher-to-student mentoring & teacher hubs",
                 trailing = {
-                    IconButton(onClick = onSyncSupabase, enabled = !isSyncing) {
-                        Icon(Icons.Rounded.Sync, contentDescription = "Sync community resources")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = LucideIcons.MessagesSquare,
+                            contentDescription = "Community collaborations",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(end = 6.dp).size(20.dp)
+                        )
+                        IconButton(onClick = onSyncSupabase, enabled = !isSyncing) {
+                            Icon(Icons.Rounded.Sync, contentDescription = "Sync community messages")
+                        }
                     }
                 },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -162,18 +190,18 @@ fun CommunityScreen(
                 Tab(
                     selected = activeSubTab == 0,
                     onClick = { activeSubTab = 0 },
-                    text = { Text("Bookstore (${cartPackIds.size})") },
-                    modifier = Modifier.testTag("tab_bookstore_catalog")
+                    text = { Text("Social Circles (${posts.size})") },
+                    modifier = Modifier.testTag("tab_study_circles")
                 )
                 Tab(
                     selected = activeSubTab == 1,
                     onClick = { activeSubTab = 1 },
-                    text = { Text("Study Circles (${posts.size})") },
-                    modifier = Modifier.testTag("tab_study_circles")
+                    text = { Text("STEM Packs (${cartPackIds.size})") },
+                    modifier = Modifier.testTag("tab_bookstore_catalog")
                 )
             }
 
-            if (activeSubTab == 0) {
+            if (activeSubTab == 1) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
@@ -386,7 +414,15 @@ fun CommunityScreen(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            listOf("All", "Girls in STEM Circle", "Teacher Mentorship Hub", "Offline Exam Prep").forEach { circle ->
+                            listOf(
+                                "All",
+                                "Peer-to-Peer",
+                                "Teacher → Peers",
+                                "Teacher ↔ Teacher",
+                                "Girls in STEM Circle",
+                                "Teacher Mentorship Hub",
+                                "Offline Exam Prep"
+                            ).forEach { circle ->
                                 FilterChip(
                                     selected = selectedCircle == circle,
                                     onClick = { selectedCircle = circle },
@@ -450,10 +486,10 @@ fun CommunityScreen(
             }
         }
 
-        if (activeSubTab == 1) {
+        if (activeSubTab == 0) {
             LiquidGlassButton(
-                text = "Share Note",
-                icon = Icons.Rounded.Add,
+                text = "Start Discussion",
+                icon = LucideIcons.MessagesSquare,
                 tintColor = MaterialTheme.colorScheme.secondary,
                 onClick = { showNewPostDialog = true },
                 modifier = Modifier
@@ -480,18 +516,25 @@ private fun NewCommunityPostDialog(
     onDismiss: () -> Unit,
     onPublish: (String, String, String, String) -> Unit
 ) {
-    var circle by remember { mutableStateOf("Girls in STEM Circle") }
+    var circle by remember { mutableStateOf("Peer-to-Peer") }
     var subject by remember { mutableStateOf("Chemistry") }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Share Note or Ask Circle") },
+        title = { Text("Start Social Discussion") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Girls in STEM Circle", "Teacher Mentorship Hub", "Offline Exam Prep").forEach { c ->
+                    listOf(
+                        "Peer-to-Peer",
+                        "Teacher → Peers",
+                        "Teacher ↔ Teacher",
+                        "Girls in STEM Circle",
+                        "Teacher Mentorship Hub",
+                        "Offline Exam Prep"
+                    ).forEach { c ->
                         FilterChip(
                             selected = circle == c,
                             onClick = { circle = c },

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "EduAI"
+rootProject.name = "Cognito"
 
 include(":app")

@@ -366,7 +366,7 @@ export function App() {
             { key: "library", label: "Library", icon: "📚" },
             { key: "sage", label: "Sage AI", icon: "✨" },
             { key: "community", label: "Community", icon: "👥" },
-            { key: "lab", label: "3D Lab", icon: "🔬" }
+            { key: "lab", label: "Lab", icon: "🔬" }
           ].map(item => (
             <button
               key={item.key}

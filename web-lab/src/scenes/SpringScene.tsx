@@ -85,7 +85,6 @@ export function SpringScene({ x, velocity, showForces, onDrag }: Props) {
         castShadow
         onPointerDown={(event) => {
           event.stopPropagation();
-          event.target.setPointerCapture(event.pointerId);
           onDrag(Math.max(-0.2, Math.min(0.2, (event.point.x - 1.45) / 6)));
         }}
         onPointerMove={(event) => {

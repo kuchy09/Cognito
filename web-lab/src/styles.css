@@ -947,3 +947,17 @@ select:focus, input:focus, textarea:focus {
     height: calc(100vh - var(--topbar-height) - 40px);
   }
 }
+
+
+/* Cognito web learning studio refresh */
+:root { --bg-core:#f7f5f0; --bg-card:#fff; --bg-card-hover:#f2eee7; --bg-card-alt:#fbfaf7; --border-color:#e3ddd2; --border-bright:#cfc7b9; --accent-primary:#0b5361; --accent-primary-hover:#0e6877; --accent-secondary:#526777; --text-main:#1c252b; --text-secondary:#53616b; --text-dim:#85909a; --dock-height:78px; --topbar-height:72px; }
+body,.app-shell { background:#f7f5f0 !important; color:#1c252b; }
+.topbar { background:rgba(247,245,240,.94); border:0; box-shadow:none; }
+.back-button,.primary-button,.exit-button,.controls-card,.metric-card,.viewport-card { border-radius:18px; }
+.primary-button { background:#0b5361; color:#fff; border-color:#0b5361; }
+.controls-card,.metric-card,.viewport-card { background:#fff; border-color:#e3ddd2; box-shadow:0 2px 5px rgba(36,31,23,.04); }
+.eyebrow,.rail-label { color:#0b5361; }
+nav { position:fixed !important; z-index:100; left:50%; bottom:12px; transform:translateX(-50%); display:flex !important; flex-direction:row !important; justify-content:center; gap:8px; padding:9px 12px; width:max-content; max-width:calc(100vw - 24px); border:1px solid #ded8ce; border-radius:44px; background:rgba(250,249,246,.94); box-shadow:0 10px 28px rgba(34,30,23,.12); backdrop-filter:blur(14px); }
+nav button { border-radius:30px !important; min-width:72px; color:#596873; background:transparent; }
+nav button[aria-current],nav button.active { color:#0b5361; background:#e8f3f4; outline:1px solid #9bc8ce; }
+@media(max-width:700px){nav { width:calc(100vw - 20px); gap:0; bottom:8px; } nav button { min-width:0; flex:1; padding:8px 4px; font-size:11px; }}
